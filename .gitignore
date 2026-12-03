@@ -1,0 +1,41 @@
+# Local configuration and runtime files
+service/config.json
+service/glossary.txt
+service/llama-server.pid
+service/service.log
+start.vbs
+service_root.txt
+
+# Logs
+logs/
+*.log
+
+# Build outputs
+bin/
+obj/
+build/
+.vs/
+*.user
+*.dll
+*.pdb
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Models and large data
+*.gguf
+*.onnx
+*.bin
+models/
+data/
+downloads/
+tests/
+
+# Local secrets
+*.ini
+!*.example.ini
+
+# Local-only inputs for tools/check_repo.py
+tools/*.local.txt

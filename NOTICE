@@ -1,0 +1,24 @@
+zdsr-local-translate
+
+This product is licensed under the Apache License, Version 2.0.
+
+Third-party components and services:
+
+- ZDSR (争渡读屏): proprietary. The ZDSR SDK and binaries are not included.
+  Building the addin requires a ZDSR installation and its documented
+  translation addin interface.
+- llama.cpp: MIT License. Not included; install it separately if you use the
+  llama-server backend.
+- Hy-MT3 model weights: Apache-2.0. Not included; see
+  <https://huggingface.co/tencent/Hy-MT3-1.8B> and
+  <https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF>.
+- LM Studio: optional, proprietary. Not included.
+- Python standard library.
+
+This is an independent third-party project and is not affiliated with or
+authorized by ZDSR. This repository does not include ZDSR binaries, SDK
+files, icons, or any mechanism that bypasses ZDSR licensing. Release
+artifacts must not add them.
+
+The names of the copyright holders may not be used to endorse or promote
+products derived from this software without specific prior written permission.

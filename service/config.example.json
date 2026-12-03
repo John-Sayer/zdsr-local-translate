@@ -1,0 +1,17 @@
+{
+  "port": 26610,
+  "backend": "openai",
+  "base_url": "http://127.0.0.1:1234",
+  "model": "local-model",
+  "api_key": "",
+  "llama_server": "C:\\path\\to\\llama-server.exe",
+  "model_path": "C:\\path\\to\\model.gguf",
+  "internal_port": 26611,
+  "context": 2048,
+  "chunk_tokens": 700,
+  "temperature": 0.2,
+  "top_p": 0.6,
+  "request_timeout": 120,
+  "idle_minutes": 10,
+  "preload": false
+}

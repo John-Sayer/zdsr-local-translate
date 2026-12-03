@@ -1,0 +1,2 @@
+# No third-party packages.
+# The service uses only the Python 3.14.7 standard library (tested).

@@ -1,0 +1,7 @@
+# Term glossary. One entry per line: source<TAB>target.
+# The service only sends an entry to the model when the source text appears
+# in the text being translated. Lines starting with # are ignored.
+API	接口
+CPU	处理器
+invoice	发票
+deadline	截止日期
