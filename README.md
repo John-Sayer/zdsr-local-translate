@@ -1,62 +1,62 @@
-# ZDSR Local Translate (zdsr-local-translate)
+# 争渡读屏本地翻译插件（zdsr-local-translate）
 
-English | [简体中文](README.zh.md)
+简体中文 | [English](README.en.md)
 
-This is a local offline translation addin for the ZDSR screen reader.
+这是一个给争渡读屏用的**本地离线翻译插件**。
 
-Once installed, when you translate selected text, the clipboard or a buffer with ZDSR's shortcut, the text is processed only by a local model on your own computer, and the translation is read back to you. With a local model, text does not leave your computer, and you do not need to buy an online translation API quota.
-
----
-
-## Features
-
-- **Local translation**: uses ZDSR's documented translation addin interface (`ITranslationAddin`) and sends text to a lightweight service on `127.0.0.1:26610`.
-- **Model-agnostic**: connect to LM Studio or any OpenAI-compatible local service, or let the addin start and stop llama.cpp's `llama-server` on demand so it does not use memory or GPU memory when idle.
-- **No extra Python packages**: the background service uses only the Python standard library; there is no pile of third-party packages to `pip install`.
-- **Long-text chunking and glossary support**: large blocks of foreign text are split by line and sentence and translated chunk by chunk, which avoids context errors; you can also configure a glossary to keep proper nouns consistent.
+装好之后，你在争渡里按快捷键翻译选中的文字、剪贴板或缓冲区时，内容只会发给你自己电脑上的本地模型处理，再把译文读给你听。只要使用本地模型，文字不会离开你的电脑，也不用买在线翻译接口额度。
 
 ---
 
-## Before you start
+## 它有什么特点
 
-This is an early open-source project; configuration keys and interfaces may still change. Check that the computer has the following:
-
-- **System and screen reader**: 64-bit Windows 10 or Windows 11, and a licensed ZDSR installation that supports translation addins.
-- **Tools**: Python 3 (to run the local translation service), the .NET SDK and the .NET Framework 4.8 Targeting Pack (only needed to build the addin DLL).
-- **Translation backend and model (choose one)**:
-  - **Option A (LM Studio or another local app)**: download and load a translation model in LM Studio, then enable its local server (default `http://127.0.0.1:1234`).
-  - **Option B (llama.cpp managed by the addin)**: download llama.cpp (which includes `llama-server.exe`) and a GGUF translation model. The addin starts it when translation is needed and stops it after an idle period.
-
-### Recommended model
-
-The model we tested with good results is Tencent Hunyuan's open-source **Hy-MT3-1.8B** (Apache-2.0; tested with `Q8_0` quantisation, about 1.91 GB, about 2 GB of GPU memory):
-
-- Hugging Face model page: <https://huggingface.co/tencent/Hy-MT3-1.8B>
-- Hugging Face GGUF download: <https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF>
-- ModelScope (China): <https://modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-1.8B-GGUF>
-
-You can also use another local model that supports Chat Completions without changing code; just change the model name or model path in the configuration file. See [docs/MODELS.md](docs/MODELS.md) for memory use and recommended settings.
-
-### Tested environment
-
-The following environment was fully tested. Other similar versions usually work but were not tested one by one:
-
-- OS: Windows 11 x64
-- ZDSR: 26.7
-- Runtime and build: Python 3.14.7, .NET SDK 10.0.401
-- Translation backend: llama.cpp b11461 + Hy-MT3-1.8B (Q8_0 quantisation, NVIDIA GPU)
-
-See [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) for the full dependencies and licences.
+- **纯本地翻译**：基于争渡公开的翻译插件接口（`ITranslationAddin`），把文字发给本机 `127.0.0.1:26610` 的轻量服务完成翻译。
+- **不挑模型，换模型不用改代码**：既可以连 LM Studio 等任意 OpenAI 兼容的本地服务，也可以让插件按需自动启动和关闭 llama.cpp 的 `llama-server`，平时不占内存和显存。
+- **零额外 Python 包依赖**：后台服务只用 Python 自带的标准库，不用 `pip install` 一堆第三方包，安装非常轻巧。
+- **长文本自动分段 + 支持术语表**：大段外文会自动按行和句子切分后逐段翻译，不容易超长报错；还可以自己配术语表，统一专有名词译法。
 
 ---
 
-## Step-by-step installation
+## 动手前需要准备什么
 
-> **Note**: fully exit ZDSR before installing. ZDSR locks the addin files while it is running, and the copy will fail if it is still open.
+这是一个早期开源项目，后续配置项和接口还可能会调整。开始前，请确认电脑上有下面这些东西：
 
-### Step 1: download the code and run the installer
+- **系统与读屏**：64 位 Windows 10 或 Windows 11，以及已安装并正常授权的争渡读屏（需支持翻译插件）。
+- **基础工具**：Python 3（用来跑本地翻译服务）、.NET SDK 和 .NET Framework 4.8 Targeting Pack（仅在编译插件 DLL 时用到）。
+- **翻译后端和模型（二选一）**：
+  - **方案 A（LM Studio 等本地软件）**：在 LM Studio 里下载并加载一个翻译模型，开启本地服务器（默认地址 `http://127.0.0.1:1234`）。
+  - **方案 B（llama.cpp 自动托管）**：下载 llama.cpp（内含 `llama-server.exe`）和一个 GGUF 格式的翻译模型，由本插件需要翻译时自动启动、闲置一段时间后自动退出。
 
-Open PowerShell, enter the project directory and run the installer. If ZDSR is not in the default location, change the path after `-ZdsrDir`:
+### 推荐的翻译模型
+
+我们实测效果较好的是腾讯混元开源的 **Hy-MT3-1.8B**（Apache-2.0 协议，实测使用 `Q8_0` 量化，约 1.91 GB，显存占用约 2 GB）：
+
+- Hugging Face 模型主页：<https://huggingface.co/tencent/Hy-MT3-1.8B>
+- Hugging Face GGUF 下载：<https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF>
+- 国内 ModelScope 下载：<https://modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-1.8B-GGUF>
+
+你也可以换成其他支持对话补全（Chat Completions）的本地模型，不用改一行代码，只要在配置文件里改模型名或模型路径即可。显存占用和推荐参数见 [docs/MODELS.md](docs/MODELS.md)。
+
+### 我们的实测环境
+
+以下环境经过完整实测；其他相近版本通常也能用，但未逐一测试：
+
+- 系统：Windows 11 x64
+- 争渡读屏：26.7
+- 运行与编译环境：Python 3.14.7、.NET SDK 10.0.401
+- 翻译后端：llama.cpp b11461 + Hy-MT3-1.8B（Q8_0 量化，NVIDIA 显卡）
+
+完整依赖与许可证见 [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)。
+
+---
+
+## 一步一步安装
+
+> **注意**：安装前请**先完全退出争渡读屏**。争渡运行时会锁住插件文件，不退出会导致复制失败。
+
+### 第一步：下载代码并运行安装脚本
+
+打开 PowerShell，先进入本项目目录，然后运行安装脚本。如果你的争渡读屏不在默认位置，把 `-ZdsrDir` 后面的路径改成你的实际安装目录：
 
 ```powershell
 git clone https://github.com/John-Sayer/zdsr-local-translate.git
@@ -65,29 +65,29 @@ cd zdsr-local-translate
 scripts\install-addin.ps1 -ZdsrDir "C:\Program Files (x86)\zdsr\zdsr"
 ```
 
-The script builds the addin, installs the background service to `%LOCALAPPDATA%\zdsr-local-translate`, and copies the built addin into ZDSR's directory.
+脚本会自动编译插件、把后台服务安装到 `%LOCALAPPDATA%\zdsr-local-translate`，再把编译好的插件复制到争渡目录。
 
-### Step 2: edit the translation configuration
+### 第二步：填写翻译配置
 
-Open the installed configuration file in Notepad. Edit the installed copy below, not the `service\config.example.json` template in the repository:
+用记事本打开安装好的配置文件（注意：改的是下面这份已安装的文件，不是代码仓库里的 `service\config.example.json` 模板）：
 
 ```text
 %LOCALAPPDATA%\zdsr-local-translate\service\config.json
 ```
 
-Change the fields for the option you chose:
+按你选的方案，修改对应的几项：
 
-- **Option A: LM Studio (or another local OpenAI-compatible service)**
+- **方案 A：对接 LM Studio（或其它 OpenAI 兼容本地服务）**
 
 ```json
 {
   "backend": "openai",
   "base_url": "http://127.0.0.1:1234",
-  "model": "the model ID shown by LM Studio"
+  "model": "这里填 LM Studio 里显示的模型 ID"
 }
 ```
 
-- **Option B: let the addin start and stop llama-server** (write each backslash in JSON paths as `\\`)
+- **方案 B：让插件自己启停 llama-server**（注意 JSON 路径里的反斜杠要写双斜杠 `\\`）
 
 ```json
 {
@@ -97,66 +97,66 @@ Change the fields for the option you chose:
 }
 ```
 
-### Step 3: enable it in ZDSR
+### 第三步：在争渡读屏里启用
 
-Restart ZDSR and open its translation engine settings:
+重新启动争渡读屏，打开争渡的翻译引擎设置：
 
-1. Find **`本地翻译`** in the translation engine list.
-2. Add the language pair you use (for example, automatic detection to Simplified Chinese).
-3. Set **`本地翻译`** as the default engine.
+1. 在翻译引擎列表里找到 **`本地翻译`**。
+2. 添加你常用的语言组合（例如“自动识别”翻译到“简体中文”）。
+3. 把 **`本地翻译`** 设为默认引擎。
 
-After that, select foreign text, copy it or read it, and use your usual ZDSR translation shortcut; the local model will handle it.
+之后选中外文、复制外文或听读外文时，按你平时熟悉的争渡翻译快捷键就可以直接用本地模型翻译了。
 
 ---
 
-## Common settings and glossary
+## 常用配置与术语表
 
-The configuration file is `%LOCALAPPDATA%\zdsr-local-translate\service\config.json`. The commonly changed settings are:
+配置文件位于 `%LOCALAPPDATA%\zdsr-local-translate\service\config.json`，常见可调项如下：
 
-| Key | Default | Description |
+| 配置项 | 默认值 | 作用说明 |
 |---|---|---|
-| `port` | `26610` | Local service port. The addin connects to this port. |
-| `backend` | `openai` | Translation backend: `openai` or `llama-server`. |
-| `chunk_tokens` | `700` | Approximate token size of each chunk for long text. |
-| `temperature` | `0.2` | Sampling temperature; lower is more stable. |
-| `request_timeout` | `120` | Maximum wait for one request, in seconds. |
-| `idle_minutes` | `10` | With `llama-server`, stop it after this many idle minutes to free GPU memory. |
-| `preload` | `false` | Whether to load the translation model immediately when the service starts. |
+| `port` | `26610` | 本地服务监听端口，插件固定连接这个端口 |
+| `backend` | `openai` | 翻译后端，填 `openai` 或 `llama-server` |
+| `chunk_tokens` | `700` | 长文本自动分段时，每段大约多少 token |
+| `temperature` | `0.2` | 采样温度，越低译文越稳定 |
+| `request_timeout` | `120` | 单次请求最长等待多少秒 |
+| `idle_minutes` | `10` | 使用 `llama-server` 时，闲置几分钟自动关闭释放显存 |
+| `preload` | `false` | 后台服务启动时是否立刻预加载翻译模型 |
 
-To fix the translation of proper nouns, copy `glossary.example.txt` to `glossary.txt` in the same directory and add one entry per line in the form `source<TAB>target`. Changes take effect when saved; no service restart is needed.
-
----
-
-## More documentation
-
-For interface details, other models or troubleshooting, see the detailed English documentation in `docs`:
-
-- [Local service HTTP API (docs/API.md)](docs/API.md)
-- [ZDSR addin details and manual build (docs/ADDIN.md)](docs/ADDIN.md)
-- [Model selection, memory use and recommended settings (docs/MODELS.md)](docs/MODELS.md)
-- [Dependencies and licences (docs/DEPENDENCIES.md)](docs/DEPENDENCIES.md)
-- [Troubleshooting (docs/TROUBLESHOOTING.md)](docs/TROUBLESHOOTING.md)
+如果你希望某些专有名词固定译法，可以把同目录下的 `glossary.example.txt` 复制改名为 `glossary.txt`，按 `原文<Tab>译文` 的格式一行写一条。保存后会自动生效，无需重启服务。
 
 ---
 
-## Privacy
+## 进阶文档
 
-The local service listens only on the loopback address `127.0.0.1`. It has no telemetry and does not send text to the cloud.
+需要查看接口细节、更换模型或排查问题，可以看 `docs` 目录下的英文详细文档：
 
-If you point the `openai` backend's `base_url` at a remote online service, text will be sent to that address. That is no longer a purely local setup; please mind the privacy boundary.
+- [本地服务 HTTP 接口（docs/API.md）](docs/API.md)
+- [争渡插件细节与手动构建（docs/ADDIN.md）](docs/ADDIN.md)
+- [模型选择、显存占用与推荐参数（docs/MODELS.md）](docs/MODELS.md)
+- [依赖清单与许可证（docs/DEPENDENCIES.md）](docs/DEPENDENCIES.md)
+- [常见问题与故障排查（docs/TROUBLESHOOTING.md）](docs/TROUBLESHOOTING.md)
 
-## Contributing
+---
 
-Issues and pull requests are welcome. Before submitting changes, run `python tools/check_repo.py` as a pre-release check.
+## 隐私说明
 
-## Disclaimer
+本地服务只监听本机回环地址 `127.0.0.1`，没有遥测上报，也不会主动把文字发往云端。
 
-This is an independent third-party open-source project. It is not affiliated with, endorsed by, or officially authorised by ZDSR or its developer, Zhiduo Technology. "争渡" and "ZDSR" are trademarks of their owner.
+如果你自己把 `openai` 后端的 `base_url` 指向了远程在线服务，文字就会发往你填的那个远程地址，这就不属于纯本地运行范围，请自行注意隐私边界。
 
-This repository does not contain any ZDSR binaries, SDK files or icons, and does not contain any code that bypasses ZDSR licensing. Do not add such content to any package or release artifact.
+## 参与贡献
 
-## Licence
+欢迎提交 Issue 反馈问题或提交 Pull Request 改进代码。提交改动前，请运行一次 `python tools/check_repo.py` 做发布前检查。
 
-This project is released under **Apache-2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+## 免责声明
 
-ZDSR and its addin SDK are proprietary and are not distributed with this repository. Building and using the addin requires a legally installed and licensed copy of ZDSR.
+本项目是独立的第三方开源项目，与争渡读屏及其开发商（之多科技）没有任何隶属、背书或官方授权关系。“争渡”和“ZDSR”是其权利人的商标。
+
+本仓库不包含任何争渡读屏的二进制文件、SDK 文件或图标，也不包含任何绕过争渡软件授权机制的代码；任何打包或发布产物中也不得加入这些内容。
+
+## 开源许可证
+
+本项目采用 **Apache-2.0** 协议开源，详情见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
+
+争渡读屏及其插件 SDK 属于专有软件，不随本仓库分发。构建和使用本插件需要你在本机合法安装并授权使用争渡读屏。
